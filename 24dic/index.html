@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nochebuena Contigo ✨ | 24 de Diciembre</title>
+    <!-- Tailwind CSS para diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Great Vibes para toques románticos y Inter para lectura clara -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos base y variables de color cálidas/nocturnas */
+        :root {
+            --gold: #fbbf24;
+            --crimson: #e11d48;
+            --emerald: #10b981;
+            --night-deep: #020617;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at bottom, #0f172a 0%, #020617 70%, #000000 100%);
+            overflow: hidden;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-romantic {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* Efecto de brillo cálido para el botón inicial */
+        .glow-btn {
+            box-shadow: 0 0 25px rgba(251, 191, 36, 0.5), 0 0 50px rgba(251, 191, 36, 0.25);
+            animation: pulse-glow 2.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(251, 191, 36, 0.45), 0 0 40px rgba(251, 191, 36, 0.2);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 35px rgba(251, 191, 36, 0.8), 0 0 70px rgba(225, 29, 72, 0.4);
+                transform: scale(1.04);
+            }
+        }
+
+        /* Tarjeta glassmorphism festiva */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(251, 191, 36, 0.1);
+        }
+
+        /* Animación de entrada suave */
+        .fade-in-up {
+            animation: fadeInUp 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(35px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Animación de estrellas titilantes */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+
+        /* Ecualizador animado para el villancico */
+        .eq-bar {
+            width: 3px;
+            background: var(--gold);
+            border-radius: 999px;
+            animation: eq 0.8s infinite ease-in-out alternate;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; background: var(--crimson); }
+        .eq-bar:nth-child(3) { animation-delay: 0.4s; background: var(--emerald); }
+        .eq-bar:nth-child(4) { animation-delay: 0.1s; background: var(--gold); }
+
+        @keyframes eq {
+            0% { height: 4px; }
+            100% { height: 18px; }
+        }
+
+        /* Transición suave para la letra del villancico */
+        .lyric-line {
+            transition: all 0.4s ease;
+        }
+        .lyric-active {
+            color: #fde68a;
+            text-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+            transform: scale(1.04);
+        }
+
+        /* Canvas ocupa toda la pantalla */
+        #fireworks-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+        }
+
+        /* Silueta caleña sutil (Cristo Rey y montañas de los Farallones) */
+        .cali-silhouette {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 180px;
+            z-index: 5;
+            pointer-events: none;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen w-full relative flex items-center justify-center">
+
+    <!-- Contenedor de estrellas generadas por JS -->
+    <div id="stars-container" class="fixed inset-0 z-0 pointer-events-none"></div>
+
+    <!-- Silueta sutil nocturna de Cali (Farallones + Cristo Rey iluminado) -->
+    <svg class="cali-silhouette" viewBox="0 0 1440 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="mountainGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f172a" />
+                <stop offset="100%" stop-color="#020617" />
+            </linearGradient>
+            <radialGradient id="cityGlow" cx="50%" cy="100%" r="60%">
+                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+            </radialGradient>
+        </defs>
+        <!-- Resplandor cálido de la ciudad -->
+        <ellipse cx="720" cy="210" rx="680" ry="120" fill="url(#cityGlow)" />
+        <!-- Montañas de los Farallones -->
+        <path d="M0,180 Q180,100 360,145 T760,115 T1120,130 T1440,165 L1440,220 L0,220 Z" fill="url(#mountainGrad)" />
+        <!-- Silueta lejana y sutil de Cristo Rey en la cima -->
+        <g transform="translate(755, 86) scale(0.7)" fill="#1e293b">
+            <rect x="-3" y="8" width="6" height="32" rx="1"/>
+            <rect x="-18" y="12" width="36" height="5" rx="2"/>
+            <circle cx="0" cy="5" r="4"/>
+            <rect x="-8" y="38" width="16" height="6" rx="1"/>
+        </g>
+        <!-- Pequeñas luces cálidas de la ciudad y alumbrado navideño -->
+        <g fill="#fbbf24" opacity="0.65">
+            <circle cx="150" cy="195" r="1.5"/>
+            <circle cx="240" cy="188" r="1.2"/>
+            <circle cx="380" cy="198" r="1.8"/>
+            <circle cx="510" cy="190" r="1.4"/>
+            <circle cx="640" cy="185" r="1.6"/>
+            <circle cx="755" cy="96" r="2.2" fill="#fef08a"/>
+            <circle cx="840" cy="192" r="1.5"/>
+            <circle cx="960" cy="186" r="1.7"/>
+            <circle cx="1100" cy="195" r="1.3"/>
+            <circle cx="1260" cy="190" r="1.6"/>
+        </g>
+        <g fill="#e11d48" opacity="0.55">
+            <circle cx="300" cy="196" r="1.3"/>
+            <circle cx="580" cy="194" r="1.5"/>
+            <circle cx="710" cy="190" r="1.4"/>
+            <circle cx="910" cy="196" r="1.4"/>
+            <circle cx="1180" cy="193" r="1.5"/>
+        </g>
+    </svg>
+
+    <!-- Canvas interactivo de Fuegos Artificiales -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- PARTE 1: La Chispa Inicial -->
+    <div id="intro-section" class="relative z-20 flex flex-col items-center justify-center text-center px-6 transition-all duration-700">
+        <p class="text-amber-200/80 text-sm sm:text-base tracking-[0.25em] uppercase mb-4 font-light">
+            Cali, 24 de diciembre
+        </p>
+        <h1 class="font-romantic text-5xl sm:text-7xl text-amber-300 mb-10 drop-shadow-[0_0_20px_rgba(251,191,36,0.4)]">
+            Tengo algo para ti...
+        </h1>
+        <button id="spark-btn" class="glow-btn relative group inline-flex items-center gap-3 px-9 py-4 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 font-bold text-lg sm:text-xl tracking-wide cursor-pointer transition-transform active:scale-95">
+            <span class="text-2xl">✨</span>
+            <span>Encender luz</span>
+            <span class="text-2xl">✨</span>
+        </button>
+        <p class="text-slate-400 text-xs sm:text-sm mt-6 font-light">
+            (Toca el botón para iluminar la noche)
+        </p>
+    </div>
+
+    <!-- PARTE 2 & 3: La Invitación + El Villancico Caleño -->
+    <div id="invitation-section" class="hidden relative z-20 w-full max-w-md sm:max-w-lg mx-4 my-6">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+            <!-- Borde superior decorativo navideño -->
+            <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-600"></div>
+
+            <!-- Badge superior -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-medium tracking-wider uppercase mb-5">
+                <span>🎄</span> Nochebuena en Cali <span>🌟</span>
+            </div>
+
+            <!-- Mensaje principal exacto solicitado -->
+            <h2 class="font-romantic text-4xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 leading-tight mb-3 py-1">
+                Quiero pasar el 24 de diciembre contigo, amada mía
+            </h2>
+
+            <p class="text-slate-200/90 text-sm sm:text-base font-light leading-relaxed mb-6">
+                Bajo el cielo de nuestra Cali querida, entre luces, abrazos y el mejor ambiente navideño. ¿Me regalas esta noche tan especial?
+            </p>
+
+            <!-- Botones interactivos Sí / No -->
+            <div id="response-buttons" class="relative flex flex-wrap items-center justify-center gap-4 min-h-[64px] mb-6">
+                <button id="yes-btn" class="px-8 py-3 rounded-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-semibold text-base shadow-[0_0_20px_rgba(16,185,129,0.45)] cursor-pointer transition-all active:scale-95">
+                    Sí, ¡obvio! ❤️
+                </button>
+                <button id="no-btn" class="px-7 py-3 rounded-full bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-300 font-medium text-base cursor-pointer transition-all">
+                    No
+                </button>
+            </div>
+
+            <!-- Mensaje de celebración cuando acepta (oculto al inicio) -->
+            <div id="celebration-msg" class="hidden mb-6 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 fade-in-up">
+                <p class="text-emerald-300 font-semibold text-lg mb-1">
+                    ¡Qué chimba, mi amor! Sabía que dirías que sí 🎉💖
+                </p>
+                <p class="text-slate-200 text-sm">
+                    Prepárate, mi vida. Este 24 en Cali será inolvidable contigo, ¡a gozarlo!
+                </p>
+            </div>
+
+            <!-- Indicación interactiva de fuegos artificiales -->
+            <p class="text-amber-200/60 text-xs mt-4 font-light">
+                🎆 Toca cualquier parte del cielo para lanzar más fuegos artificiales
+            </p>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. ESTRELLAS DE FONDO
+           ===================================================================== */
+        const starsContainer = document.getElementById('stars-container');
+        const starCount = 110;
+
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 2.5 + 0.8;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.top = `${Math.random() * 82}%`;
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+            star.style.animationDelay = `${Math.random() * 4}s`;
+            starsContainer.appendChild(star);
+        }
+
+        /* =====================================================================
+           2. MOTOR DE FUEGOS ARTIFICIALES EN CANVAS (INTERACTIVO)
+           ===================================================================== */
+        const canvas = document.getElementById('fireworks-canvas');
+        const ctx = canvas.getContext('2d');
+        let cw = canvas.width = window.innerWidth;
+        let ch = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            cw = canvas.width = window.innerWidth;
+            ch = canvas.height = window.innerHeight;
+        });
+
+        const particles = [];
+        const rockets = [];
+        // Paleta cálida y festiva: dorado, carmesí, esmeralda, turquesa, rosa, blanco cálido
+        const colors = ['#fbbf24', '#f59e0b', '#e11d48', '#fb7185', '#10b981', '#34d399', '#38bdf8', '#fde68a', '#ffffff'];
+
+        let fireworksActive = false;
+        let finaleMode = false;
+
+        class Rocket {
+            constructor(x, targetY) {
+                this.x = x;
+                this.y = ch;
+                this.targetY = targetY;
+                this.speed = Math.random() * 4 + 7;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.trail = [];
+            }
+
+            update() {
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > 6) this.trail.shift();
+                this.y -= this.speed;
+                this.speed *= 0.985;
+                if (this.y <= this.targetY || this.speed < 1.5) {
+                    explode(this.x, this.y, this.color);
+                    return false;
+                }
+                return true;
+            }
+
+            draw() {
+                ctx.beginPath();
+                if (this.trail.length > 0) {
+                    ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                    ctx.lineTo(this.x, this.y);
+                }
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6.5 + 1.5;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.012;
+                this.gravity = 0.07;
+                this.radius = Math.random() * 2.5 + 1;
+            }
+
+            update() {
+                this.vx *= 0.96;
+                this.vy *= 0.96;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+                return this.alpha > 0;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 10;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function explode(x, y, baseColor) {
+            const count = finaleMode ? 75 : 50;
+            const secondColor = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < count; i++) {
+                const c = Math.random() > 0.3 ? baseColor : secondColor;
+                particles.push(new Particle(x, y, c));
+            }
+        }
+
+        function launchFirework(x, y) {
+            const targetX = x !== undefined ? x : Math.random() * cw * 0.8 + cw * 0.1;
+            const targetY = y !== undefined ? y : Math.random() * (ch * 0.45) + ch * 0.1;
+            rockets.push(new Rocket(targetX, targetY));
+        }
+
+        function animateFireworks() {
+            requestAnimationFrame(animateFireworks);
+            // Estela suave transparente para dejar ver las estrellas y la silueta
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.globalCompositeOperation = 'lighter';
+
+            for (let i = rockets.length - 1; i >= 0; i--) {
+                rockets[i].draw();
+                if (!rockets[i].update()) rockets.splice(i, 1);
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].draw();
+                if (!particles[i].update()) particles.splice(i, 1);
+            }
+
+            // Lanzamiento automático ocasional cuando está activo
+            if (fireworksActive) {
+                const chance = finaleMode ? 0.14 : 0.035;
+                if (Math.random() < chance) {
+                    launchFirework();
+                }
+            }
+        }
+        animateFireworks();
+
+        // Lanzar fuego artificial al hacer clic o tocar el cielo
+        window.addEventListener('pointerdown', (e) => {
+            if (!fireworksActive) return;
+            // Evitar interferir con botones
+            if (e.target.closest('button')) return;
+            explode(e.clientX, e.clientY, colors[Math.floor(Math.random() * colors.length)]);
+        });
+
+        /* =====================================================================
+           3. FLUJO DE LA EXPERIENCIA (PARTE 1 -> PARTE 2)
+           ===================================================================== */
+        const sparkBtn = document.getElementById('spark-btn');
+        const introSection = document.getElementById('intro-section');
+        const invitationSection = document.getElementById('invitation-section');
+
+        sparkBtn.addEventListener('click', () => {
+            fireworksActive = true;
+            // Salva inicial espectacular de fuegos artificiales
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    launchFirework(cw * (0.2 + i * 0.15), ch * (0.2 + Math.random() * 0.2));
+                }, i * 180);
+            }
+
+            // Ocultar intro suavemente y mostrar la tarjeta de invitación
+            introSection.style.opacity = '0';
+            introSection.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                introSection.classList.add('hidden');
+                invitationSection.classList.remove('hidden');
+                invitationSection.classList.add('fade-in-up');
+            }, 650);
+        });
+
+        /* =====================================================================
+           4. BOTONES "SÍ, ACEPTO" Y "NO" TRAVIESO
+           ===================================================================== */
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const responseButtons = document.getElementById('response-buttons');
+        const celebrationMsg = document.getElementById('celebration-msg');
+
+        // El botón "No" esquiva el cursor o el toque de forma juguetona
+        function dodgeNoButton(e) {
+            if (e) e.preventDefault();
+            const container = responseButtons.getBoundingClientRect();
+            const maxX = Math.max(container.width - noBtn.offsetWidth, 120);
+            const randomX = (Math.random() - 0.5) * maxX;
+            const randomY = (Math.random() - 0.5) * 90;
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        }
+
+        noBtn.addEventListener('mouseenter', dodgeNoButton);
+        noBtn.addEventListener('touchstart', dodgeNoButton, { passive: false });
+        noBtn.addEventListener('click', dodgeNoButton);
+
+        // Al hacer clic en "Sí, acepto": gran final de fuegos artificiales
+        yesBtn.addEventListener('click', () => {
+            finaleMode = true;
+            responseButtons.classList.add('hidden');
+            celebrationMsg.classList.remove('hidden');
+
+            // Ráfaga masiva de celebración
+            for (let i = 0; i < 12; i++) {
+                setTimeout(() => {
+                    explode(
+                        Math.random() * cw * 0.8 + cw * 0.1,
+                        Math.random() * ch * 0.45 + ch * 0.1,
+                        colors[Math.floor(Math.random() * colors.length)]
+                    );
+                }, i * 160);
+            }
+
+            // Bajar intensidad del modo final después de 8 segundos
+            setTimeout(() => { finaleMode = false; }, 8000);
+        });
+    </script>
+</body>
+</html>
